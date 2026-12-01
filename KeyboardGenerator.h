@@ -4,8 +4,7 @@
 #include "Generator.h"
 
 /// Генератор «ввод с клавиатуры».
-/// Чтобы библиотека не зависела от потоков ввода-вывода, значения запрашиваются
-/// у функции-поставщика, которую передаёт приложение (оно само читает std::cin).
+/// Значения запрашиваются у функции-поставщика, переданной приложением.
 class KeyboardGenerator : public Generator {
 public:
     /// Тип поставщика: по позиции (строка, столбец) возвращает вводимое число.
@@ -15,7 +14,7 @@ public:
     explicit KeyboardGenerator(ValueSupplier supplier);
 
     /// Заполняет матрицу по строкам значениями от поставщика.
-    void Fill(Matrix& matrix) override;
+    void Fill(Matrix& matrix) const override;
 
 private:
     ValueSupplier supplier_;
