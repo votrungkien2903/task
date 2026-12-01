@@ -69,12 +69,12 @@ int main() {
     auto patient3 = std::make_shared<Patient>(3, "Орлов Дмитрий", "Перелом руки");
 
     Hospital hospital;
-    hospital.AddWorker(doctor1);
-    hospital.AddWorker(doctor2);
-    hospital.AddWorker(nurse1);
-    hospital.AddPatient(patient1);
-    hospital.AddPatient(patient2);
-    hospital.AddPatient(patient3);
+    hospital.AddWorker(*doctor1);
+    hospital.AddWorker(*doctor2);
+    hospital.AddWorker(*nurse1);
+    hospital.AddPatient(*patient1);
+    hospital.AddPatient(*patient2);
+    hospital.AddPatient(*patient3);
     hospital.AddWard(Ward(101, 2));
     hospital.AddWard(Ward(102, 1));
     hospital.AddWard(Ward(103, 3));
