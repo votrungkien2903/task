@@ -1,6 +1,5 @@
 #pragma once
 #include <map>
-#include <memory>
 #include <optional>
 #include <vector>
 
@@ -10,19 +9,20 @@
 #include "Patient.h"
 #include "Ward.h"
 
-/// Больница: хранит работников, пациентов, палаты и матрицу связей «работник - пациент».
-/// Матрица связей: строка = работник, столбец = пациент (в порядке добавления),
-/// ненулевой элемент = «работник наблюдает пациента». Заполняется генератором.
-/// Добавление работника или пациента делает матрицу недействительной (её нужно заполнить заново).
-/// Класс не выполняет ввод-вывод: сведения возвращаются в виде коллекций.
-/// Идентификаторы работников и пациентов уникальны в пределах своей группы.
+/// Больница хранит невладеющие указатели на работников и пациентов,
+/// палаты и матрицу связей «работник - пациент».
+/// Объекты работников и пациентов должны существовать дольше Hospital.
+/// Матрица: строка = работник, столбец = пациент (в порядке добавления),
+/// ненулевой элемент = «работник наблюдает пациента».
 class Hospital {
 public:
-    /// Добавляет медицинского работника. Бросает std::invalid_argument при повторе id или nullptr.
-    void AddWorker(std::shared_ptr<MedicalWorker> worker);
+    /// Добавляет работника по ссылке. Объект должен существовать дольше Hospital.
+    /// Бросает std::invalid_argument при повторе id.
+    void AddWorker(MedicalWorker& worker);
 
-    /// Добавляет пациента. Бросает std::invalid_argument при повторе id или nullptr.
-    void AddPatient(std::shared_ptr<Patient> patient);
+    /// Добавляет пациента по ссылке. Объект должен существовать дольше Hospital.
+    /// Бросает std::invalid_argument при повторе id.
+    void AddPatient(Patient& patient);
 
     /// Добавляет палату. Бросает std::invalid_argument при повторе номера или вместимости <= 0.
     void AddWard(const Ward& ward);
@@ -30,44 +30,44 @@ public:
     /// Размещает пациента в палате (при повторном вызове - переселяет).
     /// Бросает std::invalid_argument, если пациент или палата не найдены,
     /// и std::runtime_error, если в палате нет свободных мест.
-    void PlacePatientInWard(int patientId, int wardNumber);
+    void PlacePatientInWard(const int patientId, const int wardNumber);
 
     /// Создаёт матрицу связей и заполняет её генератором (прежние связи заменяются).
     /// Бросает std::logic_error, если нет работников или пациентов.
-    void FillLinks(Generator& generator);
+    void FillLinks(const Generator& generator);
 
     /// Возвращает матрицу связей. Бросает std::logic_error, если связи не заполнены.
     const Matrix& GetLinks() const;
 
-    /// Возвращает всех медицинских работников.
-    std::vector<std::shared_ptr<const MedicalWorker>> GetWorkers() const;
+    /// Возвращает невладеющие указатели на всех медицинских работников.
+    std::vector<const MedicalWorker*> GetWorkers() const;
 
     /// Возвращает работников, наблюдающих за пациентом patientId.
     /// Бросает std::invalid_argument, если пациента нет, и std::logic_error, если связи не заполнены.
-    std::vector<std::shared_ptr<const MedicalWorker>> GetWorkersOfPatient(int patientId) const;
+    std::vector<const MedicalWorker*> GetWorkersOfPatient(const int patientId) const;
 
-    /// Возвращает всех пациентов.
-    std::vector<std::shared_ptr<const Patient>> GetPatients() const;
+    /// Возвращает невладеющие указатели на всех пациентов.
+    std::vector<const Patient*> GetPatients() const;
 
     /// Возвращает пациентов, которых наблюдает работник workerId.
     /// Бросает std::invalid_argument, если работника нет, и std::logic_error, если связи не заполнены.
-    std::vector<std::shared_ptr<const Patient>> GetPatientsOfWorker(int workerId) const;
+    std::vector<const Patient*> GetPatientsOfWorker(const int workerId) const;
 
     /// Возвращает размещение по палатам (номер палаты -> пациенты); пустые палаты включены.
-    std::map<int, std::vector<std::shared_ptr<const Patient>>> GetPatientsByWard() const;
+    std::map<int, std::vector<const Patient*>> GetPatientsByWard() const;
 
 private:
     /// Возвращает индекс работника по id; бросает std::invalid_argument, если не найден.
-    std::size_t FindWorkerIndex(int id) const;
+    std::size_t FindWorkerIndex(const int id) const;
 
     /// Возвращает индекс пациента по id; бросает std::invalid_argument, если не найден.
-    std::size_t FindPatientIndex(int id) const;
+    std::size_t FindPatientIndex(const int id) const;
 
     /// Возвращает палату по номеру; бросает std::invalid_argument, если не найдена.
-    const Ward& FindWard(int number) const;
+    const Ward& FindWard(const int number) const;
 
-    std::vector<std::shared_ptr<MedicalWorker>> workers_;
-    std::vector<std::shared_ptr<Patient>> patients_;
+    std::vector<MedicalWorker*> workers_;
+    std::vector<Patient*> patients_;
     std::vector<Ward> wards_;
     std::optional<Matrix> links_;
 };
