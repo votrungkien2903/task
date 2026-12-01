@@ -3,14 +3,13 @@
 #include <utility>
 
 namespace {
-/// Преобразует коллекцию людей в список их описаний (GetInfo).
 template <typename T>
-std::vector<std::string> ToLines(const std::vector<std::shared_ptr<const T>>& items) {
+std::vector<std::string> ToLines(const std::vector<const T*>& items) {
     std::vector<std::string> lines;
-    for (const auto& item : items) lines.push_back(item->GetInfo());
+    for (const T* item : items) lines.push_back(item->GetInfo());
     return lines;
 }
-}  // namespace
+}
 
 Exercise::Exercise(Hospital& hospital, std::shared_ptr<Generator> generator)
     : hospital_(hospital), generator_(std::move(generator)) {
@@ -39,7 +38,7 @@ std::vector<std::string> Exercise::WardsInfo() const {
             continue;
         }
         lines.push_back("Палата " + std::to_string(number) + ":");
-        for (const auto& p : patients) lines.push_back("  " + p->GetInfo());
+        for (const Patient* patient : patients) lines.push_back("  " + patient->GetInfo());
     }
     return lines;
 }
