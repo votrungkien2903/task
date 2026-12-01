@@ -8,5 +8,5 @@ public:
     virtual ~Generator();
 
     /// Заполняет все элементы матрицы (полиморфный метод).
-    virtual void Fill(Matrix& matrix) = 0;
+    virtual void Fill(Matrix& matrix) const = 0;
 };
