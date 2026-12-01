@@ -1,42 +1,44 @@
 #include "Hospital.h"
 #include <stdexcept>
+#include <utility>
 
-void Hospital::AddWorker(std::shared_ptr<MedicalWorker> worker) {
-    if (!worker) throw std::invalid_argument("Пустой указатель на работника");
-    for (const auto& w : workers_)
-        if (w->GetId() == worker->GetId()) throw std::invalid_argument("Работник с таким id уже существует");
-    workers_.push_back(std::move(worker));
-    links_.reset();  // размеры матрицы изменились
+void Hospital::AddWorker(MedicalWorker& worker) {
+    for (const auto* current : workers_)
+        if (current->GetId() == worker.GetId())
+            throw std::invalid_argument("Работник с таким id уже существует");
+    workers_.push_back(&worker);
+    links_.reset();
 }
 
-void Hospital::AddPatient(std::shared_ptr<Patient> patient) {
-    if (!patient) throw std::invalid_argument("Пустой указатель на пациента");
-    for (const auto& p : patients_)
-        if (p->GetId() == patient->GetId()) throw std::invalid_argument("Пациент с таким id уже существует");
-    patients_.push_back(std::move(patient));
-    links_.reset();  // размеры матрицы изменились
+void Hospital::AddPatient(Patient& patient) {
+    for (const auto* current : patients_)
+        if (current->GetId() == patient.GetId())
+            throw std::invalid_argument("Пациент с таким id уже существует");
+    patients_.push_back(&patient);
+    links_.reset();
 }
 
 void Hospital::AddWard(const Ward& ward) {
     if (ward.GetCapacity() <= 0) throw std::invalid_argument("Вместимость палаты должна быть положительной");
-    for (const auto& w : wards_)
-        if (w.GetNumber() == ward.GetNumber()) throw std::invalid_argument("Палата с таким номером уже существует");
+    for (const auto& current : wards_)
+        if (current.GetNumber() == ward.GetNumber())
+            throw std::invalid_argument("Палата с таким номером уже существует");
     wards_.push_back(ward);
 }
 
-void Hospital::PlacePatientInWard(int patientId, int wardNumber) {
-    auto& patient = patients_[FindPatientIndex(patientId)];
+void Hospital::PlacePatientInWard(const int patientId, const int wardNumber) {
+    Patient& patient = *patients_[FindPatientIndex(patientId)];
     const Ward& ward = FindWard(wardNumber);
 
     int occupied = 0;
-    for (const auto& p : patients_)
-        if (p->GetWardNumber() == wardNumber && p->GetId() != patientId) ++occupied;
+    for (const auto* current : patients_)
+        if (current->GetWardNumber() == wardNumber && current->GetId() != patientId) ++occupied;
     if (occupied >= ward.GetCapacity()) throw std::runtime_error("В палате нет свободных мест");
 
-    patient->SetWardNumber(wardNumber);
+    patient.SetWardNumber(wardNumber);
 }
 
-void Hospital::FillLinks(Generator& generator) {
+void Hospital::FillLinks(const Generator& generator) {
     if (workers_.empty() || patients_.empty())
         throw std::logic_error("Для матрицы связей нужен хотя бы один работник и один пациент");
     Matrix matrix(workers_.size(), patients_.size());
@@ -49,54 +51,55 @@ const Matrix& Hospital::GetLinks() const {
     return *links_;
 }
 
-std::vector<std::shared_ptr<const MedicalWorker>> Hospital::GetWorkers() const {
+std::vector<const MedicalWorker*> Hospital::GetWorkers() const {
     return {workers_.begin(), workers_.end()};
 }
 
-std::vector<std::shared_ptr<const MedicalWorker>> Hospital::GetWorkersOfPatient(int patientId) const {
+std::vector<const MedicalWorker*> Hospital::GetWorkersOfPatient(const int patientId) const {
     const std::size_t column = FindPatientIndex(patientId);
     const Matrix& links = GetLinks();
-    std::vector<std::shared_ptr<const MedicalWorker>> result;
+    std::vector<const MedicalWorker*> result;
     for (std::size_t r = 0; r < workers_.size(); ++r)
         if (links.Get(r, column) != 0) result.push_back(workers_[r]);
     return result;
 }
 
-std::vector<std::shared_ptr<const Patient>> Hospital::GetPatients() const {
+std::vector<const Patient*> Hospital::GetPatients() const {
     return {patients_.begin(), patients_.end()};
 }
 
-std::vector<std::shared_ptr<const Patient>> Hospital::GetPatientsOfWorker(int workerId) const {
+std::vector<const Patient*> Hospital::GetPatientsOfWorker(const int workerId) const {
     const std::size_t row = FindWorkerIndex(workerId);
     const Matrix& links = GetLinks();
-    std::vector<std::shared_ptr<const Patient>> result;
+    std::vector<const Patient*> result;
     for (std::size_t c = 0; c < patients_.size(); ++c)
         if (links.Get(row, c) != 0) result.push_back(patients_[c]);
     return result;
 }
 
-std::map<int, std::vector<std::shared_ptr<const Patient>>> Hospital::GetPatientsByWard() const {
-    std::map<int, std::vector<std::shared_ptr<const Patient>>> result;
-    for (const auto& w : wards_) result[w.GetNumber()];  // включаем пустые палаты
-    for (const auto& p : patients_)
-        if (p->GetWardNumber() != Patient::NoWard) result[p->GetWardNumber()].push_back(p);
+std::map<int, std::vector<const Patient*>> Hospital::GetPatientsByWard() const {
+    std::map<int, std::vector<const Patient*>> result;
+    for (const auto& ward : wards_) result[ward.GetNumber()];
+    for (const auto* patient : patients_)
+        if (patient->GetWardNumber() != Patient::NoWard)
+            result[patient->GetWardNumber()].push_back(patient);
     return result;
 }
 
-std::size_t Hospital::FindWorkerIndex(int id) const {
+std::size_t Hospital::FindWorkerIndex(const int id) const {
     for (std::size_t i = 0; i < workers_.size(); ++i)
         if (workers_[i]->GetId() == id) return i;
     throw std::invalid_argument("Медицинский работник не найден");
 }
 
-std::size_t Hospital::FindPatientIndex(int id) const {
+std::size_t Hospital::FindPatientIndex(const int id) const {
     for (std::size_t i = 0; i < patients_.size(); ++i)
         if (patients_[i]->GetId() == id) return i;
     throw std::invalid_argument("Пациент не найден");
 }
 
-const Ward& Hospital::FindWard(int number) const {
-    for (const auto& w : wards_)
-        if (w.GetNumber() == number) return w;
+const Ward& Hospital::FindWard(const int number) const {
+    for (const auto& ward : wards_)
+        if (ward.GetNumber() == number) return ward;
     throw std::invalid_argument("Палата не найдена");
 }
