@@ -8,7 +8,7 @@ public:
     explicit ConstantGenerator(const int value);
 
     /// Заполняет матрицу константой.
-    void Fill(Matrix& matrix) override;
+    void Fill(Matrix& matrix) const override;
 
 private:
     int value_;
