@@ -52,7 +52,7 @@ const Matrix& Hospital::GetLinks() const {
 }
 
 std::vector<const MedicalWorker*> Hospital::GetWorkers() const {
-    return {workers_.begin(), workers_.end()};
+    return std::vector<const MedicalWorker*>(workers_.begin(), workers_.end());
 }
 
 std::vector<const MedicalWorker*> Hospital::GetWorkersOfPatient(const int patientId) const {
@@ -65,7 +65,7 @@ std::vector<const MedicalWorker*> Hospital::GetWorkersOfPatient(const int patien
 }
 
 std::vector<const Patient*> Hospital::GetPatients() const {
-    return {patients_.begin(), patients_.end()};
+    return std::vector<const Patient*>(patients_.begin(), patients_.end());
 }
 
 std::vector<const Patient*> Hospital::GetPatientsOfWorker(const int workerId) const {
