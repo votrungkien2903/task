@@ -10,9 +10,9 @@ public:
     RandomGenerator(int minValue, int maxValue);
 
     /// Заполняет матрицу случайными числами.
-    void Fill(Matrix& matrix) override;
+    void Fill(Matrix& matrix) const override;
 
 private:
-    std::mt19937 engine_;
-    std::uniform_int_distribution<int> distribution_;
+    mutable std::mt19937 engine_;
+    mutable std::uniform_int_distribution<int> distribution_;
 };
