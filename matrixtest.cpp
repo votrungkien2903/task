@@ -402,6 +402,25 @@ namespace MatrixTests
             Assert::AreEqual(8, matrix[0][1]);
         }
 
+
+
+        // Проверяет заполнение матрицы постоянным значением.
+        TEST_METHOD(ConstantGeneratorFillTest)
+        {
+            Matrix<int> matrix(2, 3);
+            Constant<int> generator(11);
+
+            matrix.fill(generator);
+
+            for (std::size_t i = 0; i < matrix.getRows(); ++i)
+            {
+                for (std::size_t j = 0; j < matrix.getCols(); ++j)
+                {
+                    Assert::AreEqual(11, matrix[i][j]);
+                }
+            }
+        }
+
         // Проверяет возврат постоянного значения генератором.
         TEST_METHOD(ConstantGeneratorTest)
         {
