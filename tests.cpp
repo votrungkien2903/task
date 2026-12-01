@@ -1,6 +1,7 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <vector>
 
 #include "ConstantGenerator.h"
 #include "Doctor.h"
@@ -18,7 +19,7 @@ static int failures = 0;
     do {                                                                         \
         if (!(cond)) {                                                           \
             ++failures;                                                          \
-            std::cerr << "ПРОВАЛ: " #cond " (строка " << __LINE__ << ")\n";     \
+            std::cerr << "ПРОВАЛ: " #cond " (строка " << __LINE__ << ")\\n";     \
         }                                                                        \
     } while (0)
 
@@ -29,17 +30,30 @@ static int failures = 0;
         CHECK(thrown);                                                           \
     } while (0)
 
-/// Создаёт тестовую больницу: врач (id 1), медсестра (id 2), пациенты id 1 и 2, палаты 10 (1 место) и 20 (2 места).
-static Hospital MakeHospital() {
-    Hospital h;
-    h.AddWorker(std::make_shared<Doctor>(1, "Врач1", "Терапевт"));
-    h.AddWorker(std::make_shared<Nurse>(2, "Сестра1", "Терапия"));
-    h.AddPatient(std::make_shared<Patient>(1, "Пациент1", "Грипп"));
-    h.AddPatient(std::make_shared<Patient>(2, "Пациент2", "Ангина"));
-    h.AddWard(Ward(10, 1));
-    h.AddWard(Ward(20, 2));
-    return h;
-}
+/// Фикстура владеет объектами; Hospital хранит только указатели на них.
+/// Поэтому объекты остаются живы на протяжении каждого теста.
+struct HospitalFixture {
+    std::vector<std::shared_ptr<Doctor>> doctors;
+    std::vector<std::shared_ptr<Nurse>> nurses;
+    std::vector<std::shared_ptr<Patient>> patients;
+    Hospital hospital;
+
+    HospitalFixture() {
+        doctors.push_back(std::make_shared<Doctor>(1, "Врач1", "Терапевт"));
+        nurses.push_back(std::make_shared<Nurse>(2, "Сестра1", "Терапия"));
+        patients.push_back(std::make_shared<Patient>(1, "Пациент1", "Грипп"));
+        patients.push_back(std::make_shared<Patient>(2, "Пациент2", "Ангина"));
+
+        hospital.AddWorker(*doctors[0]);
+        hospital.AddWorker(*nurses[0]);
+        hospital.AddPatient(*patients[0]);
+        hospital.AddPatient(*patients[1]);
+        hospital.AddWard(Ward(10, 1));
+        hospital.AddWard(Ward(20, 2));
+    }
+};
+
+static HospitalFixture MakeHospital() { return HospitalFixture{}; }
 
 static void TestPolymorphicInfo() {
     std::unique_ptr<Person> p = std::make_unique<Doctor>(1, "Иванов", "Хирург");
@@ -86,37 +100,40 @@ static void TestGenerators() {
 }
 
 static void TestWards() {
-    Hospital h = MakeHospital();
+    auto fixture = MakeHospital();
+    Hospital& h = fixture.hospital;
     h.PlacePatientInWard(1, 10);
-    CHECK_THROWS(h.PlacePatientInWard(2, 10), std::runtime_error);  // палата на 1 место
+    CHECK_THROWS(h.PlacePatientInWard(2, 10), std::runtime_error);
     h.PlacePatientInWard(2, 20);
     auto byWard = h.GetPatientsByWard();
     CHECK(byWard.size() == 2 && byWard[10].size() == 1 && byWard[20].size() == 1);
-    h.PlacePatientInWard(1, 20);  // переселение
+    h.PlacePatientInWard(1, 20);
     CHECK(h.GetPatientsByWard()[10].empty());
     CHECK_THROWS(h.PlacePatientInWard(1, 999), std::invalid_argument);
     CHECK_THROWS(h.PlacePatientInWard(99, 10), std::invalid_argument);
 }
 
 static void TestDuplicates() {
-    Hospital h = MakeHospital();
-    CHECK_THROWS(h.AddWorker(std::make_shared<Doctor>(1, "Дубль", "X")), std::invalid_argument);
-    CHECK_THROWS(h.AddPatient(std::make_shared<Patient>(1, "Дубль", "X")), std::invalid_argument);
+    auto fixture = MakeHospital();
+    Hospital& h = fixture.hospital;
+    Doctor duplicateWorker(1, "Дубль", "X");
+    Patient duplicatePatient(1, "Дубль", "X");
+    CHECK_THROWS(h.AddWorker(duplicateWorker), std::invalid_argument);
+    CHECK_THROWS(h.AddPatient(duplicatePatient), std::invalid_argument);
     CHECK_THROWS(h.AddWard(Ward(10, 3)), std::invalid_argument);
     CHECK_THROWS(h.AddWard(Ward(30, 0)), std::invalid_argument);
-    CHECK_THROWS(h.AddWorker(nullptr), std::invalid_argument);
 }
 
 static void TestLinks() {
-    Hospital h = MakeHospital();
-    CHECK_THROWS(h.GetLinks(), std::logic_error);               // связи ещё не заполнены
+    auto fixture = MakeHospital();
+    Hospital& h = fixture.hospital;
+    CHECK_THROWS(h.GetLinks(), std::logic_error);
     CHECK_THROWS(h.GetWorkersOfPatient(1), std::logic_error);
 
     ConstantGenerator all(1);
     h.FillLinks(all);
     CHECK(h.GetWorkersOfPatient(1).size() == 2 && h.GetPatientsOfWorker(1).size() == 2);
 
-    // Диагональная матрица: работник 1 - пациент 1, работник 2 - пациент 2.
     KeyboardGenerator diagonal([](std::size_t r, std::size_t c) { return r == c ? 1 : 0; });
     h.FillLinks(diagonal);
     auto workers = h.GetWorkersOfPatient(2);
@@ -126,7 +143,8 @@ static void TestLinks() {
     CHECK_THROWS(h.GetWorkersOfPatient(99), std::invalid_argument);
     CHECK_THROWS(h.GetPatientsOfWorker(99), std::invalid_argument);
 
-    h.AddPatient(std::make_shared<Patient>(3, "Пациент3", "Ожог"));  // размеры изменились
+    Patient extraPatient(3, "Пациент3", "Ожог");
+    h.AddPatient(extraPatient);
     CHECK_THROWS(h.GetLinks(), std::logic_error);
 
     Hospital empty;
@@ -134,16 +152,18 @@ static void TestLinks() {
 }
 
 static void TestExercise() {
-    Hospital h = MakeHospital();
+    auto fixture = MakeHospital();
+    Hospital& h = fixture.hospital;
     h.PlacePatientInWard(1, 10);
-    Exercise e(h, std::make_shared<KeyboardGenerator>([](std::size_t r, std::size_t c) { return r == c ? 1 : 0; }));
-    CHECK_THROWS(e.WorkersOfPatientInfo(1), std::logic_error);  // до Execute
+    Exercise e(h, std::make_shared<KeyboardGenerator>(
+        [](std::size_t r, std::size_t c) { return r == c ? 1 : 0; }));
+    CHECK_THROWS(e.WorkersOfPatientInfo(1), std::logic_error);
     e.Execute();
     CHECK(e.WorkersInfo().size() == 2);
     CHECK(e.PatientsInfo().size() == 2);
     CHECK(e.WorkersOfPatientInfo(1).size() == 1);
     CHECK(e.PatientsOfWorkerInfo(2).size() == 1);
-    auto wards = e.WardsInfo();  // «Палата 10:», пациент, «Палата 20: свободна»
+    auto wards = e.WardsInfo();
     CHECK(wards.size() == 3 && wards[2].find("свободна") != std::string::npos);
     CHECK_THROWS(Exercise(h, nullptr), std::invalid_argument);
 }
@@ -156,6 +176,6 @@ int main() {
     TestDuplicates();
     TestLinks();
     TestExercise();
-    std::cout << (failures == 0 ? "Все тесты пройдены\n" : "Есть ошибки\n");
+    std::cout << (failures == 0 ? "Все тесты пройдены\\n" : "Есть ошибки\\n");
     return failures == 0 ? 0 : 1;
 }
