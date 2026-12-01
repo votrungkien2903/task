@@ -4,13 +4,15 @@
 #include "matrix.h"
 #include "ManualGenerator.h"
 #include "RandomGenerator.h"
+#include "constant.h"
 #include "task1.h"
 #include "task2.h"
 
 enum class FillMethod
 {
     Random = 1,
-    Manual = 2
+    Manual,
+    Constant
 };
 
 int main()
@@ -32,6 +34,7 @@ int main()
     std::cout << "Выберите способ заполнения матрицы:\n";
     std::cout << "1. Случайные числа (Random)\n";
     std::cout << "2. Ручной ввод (Manual)\n";
+    std::cout << "3. Одно постоянное значение (Constant)\n";
     std::cout << "Ваш выбор: ";
 
     if (!(std::cin >> choice))
@@ -42,7 +45,9 @@ int main()
 
     try
     {
-        switch (static_cast<FillMethod>(choice))
+        const FillMethod fillMethod = static_cast<FillMethod>(choice);
+
+        switch (fillMethod)
         {
         case FillMethod::Random:
         {
@@ -65,6 +70,21 @@ int main()
         {
             ManualGenerator<int> generator;
             std::cout << "Введите элементы матрицы (" << rows << "x" << cols << "):\n";
+            matrix.fill(generator);
+            break;
+        }
+        case FillMethod::Constant:
+        {
+            int value = 0;
+            std::cout << "Введите постоянное значение: ";
+
+            if (!(std::cin >> value))
+            {
+                std::cerr << "Ошибка ввода постоянного значения.\n";
+                return 1;
+            }
+
+            Constant<int> generator(value);
             matrix.fill(generator);
             break;
         }
