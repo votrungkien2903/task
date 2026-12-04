@@ -1,7 +1,6 @@
 #include "Person.h"
-#include <utility>
 
-Person::Person(int id, std::string name) : id_(id), name_(std::move(name)) {}
+Person::Person(const int id, const std::string& name) : id_(id), name_(name) {}
 
 int Person::GetId() const { return id_; }
 
