@@ -38,23 +38,6 @@ static void PrintLinks(const Hospital& hospital) {
     }
 }
 
-/// Создаёт генератор по выбору пользователя. Владение указателем передаётся вызывающему коду.
-static Generator* ChooseGenerator(const int choice, const Hospital& hospital) {
-    if (choice == 1) return new ConstantGenerator(1);
-    if (choice == 3) {
-        const auto workers = hospital.GetWorkers();
-        const auto patients = hospital.GetPatients();
-        return new KeyboardGenerator([workers, patients](std::size_t r, std::size_t c) {
-            int value = 0;
-            std::cout << "  Работник id=" << workers[r]->GetId() << " наблюдает пациента id="
-                      << patients[c]->GetId() << "? (1 - да, 0 - нет): ";
-            if (!(std::cin >> value)) value = 0;
-            return value;
-        });
-    }
-    return new RandomGenerator(0, 1);
-}
-
 /// Точка входа: демонстрация работы библиотеки HospitalLib.
 int main() {
 #ifdef _WIN32
@@ -95,8 +78,23 @@ int main() {
     int choice = 2;
     if (!(std::cin >> choice)) choice = 2;
 
-    // Генератор создаётся через обычный указатель и удаляется после завершения упражнения.
-    Generator* generator = ChooseGenerator(choice, hospital);
+    // Все генераторы создаются на стеке; указатель не владеет выбранным объектом.
+    ConstantGenerator constantGenerator(1);
+    RandomGenerator randomGenerator(0, 1);
+    const auto workers = hospital.GetWorkers();
+    const auto patients = hospital.GetPatients();
+    KeyboardGenerator keyboardGenerator([workers, patients](std::size_t r, std::size_t c) {
+        int value = 0;
+        std::cout << "  Работник id=" << workers[r]->GetId() << " наблюдает пациента id="
+                  << patients[c]->GetId() << "? (1 - да, 0 - нет): ";
+        if (!(std::cin >> value)) value = 0;
+        return value;
+    });
+
+    Generator* generator = &randomGenerator;
+    if (choice == 1) generator = &constantGenerator;
+    else if (choice == 3) generator = &keyboardGenerator;
+
     {
         Exercise exercise(hospital, *generator);
         exercise.Execute();
@@ -108,6 +106,5 @@ int main() {
         PrintLines("4. Пациенты работника id=2", exercise.PatientsOfWorkerInfo(2));
         PrintLines("5. Нахождение пациентов по палатам", exercise.WardsInfo());
     }
-    delete generator;
     return 0;
 }
