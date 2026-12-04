@@ -16,12 +16,12 @@
 /// ненулевой элемент = «работник наблюдает пациента».
 class Hospital {
 public:
-    /// Добавляет работника по ссылке. Объект должен существовать дольше Hospital.
+    /// Добавляет работника по константной ссылке. Объект должен существовать дольше Hospital.
     /// Бросает std::invalid_argument при повторе id.
-    void AddWorker(MedicalWorker& worker);
+    void AddWorker(const MedicalWorker& worker);
 
-    /// Добавляет пациента по ссылке. Объект должен существовать дольше Hospital.
-    /// Бросает std::invalid_argument при повторе id.
+    /// Добавляет пациента по ссылке, поскольку Hospital изменяет его номер палаты.
+    /// Объект должен существовать дольше Hospital. Бросает std::invalid_argument при повторе id.
     void AddPatient(Patient& patient);
 
     /// Добавляет палату. Бросает std::invalid_argument при повторе номера или вместимости <= 0.
@@ -66,7 +66,7 @@ private:
     /// Возвращает палату по номеру; бросает std::invalid_argument, если не найдена.
     const Ward& FindWard(const int number) const;
 
-    std::vector<MedicalWorker*> workers_;
+    std::vector<const MedicalWorker*> workers_;
     std::vector<Patient*> patients_;
     std::vector<Ward> wards_;
     std::optional<Matrix> links_;
