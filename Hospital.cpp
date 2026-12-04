@@ -2,7 +2,7 @@
 #include <stdexcept>
 #include <utility>
 
-void Hospital::AddWorker(MedicalWorker& worker) {
+void Hospital::AddWorker(const MedicalWorker& worker) {
     for (const auto* current : workers_)
         if (current->GetId() == worker.GetId())
             throw std::invalid_argument("Работник с таким id уже существует");
@@ -52,7 +52,7 @@ const Matrix& Hospital::GetLinks() const {
 }
 
 std::vector<const MedicalWorker*> Hospital::GetWorkers() const {
-    return std::vector<const MedicalWorker*>(workers_.begin(), workers_.end());
+    return workers_;
 }
 
 std::vector<const MedicalWorker*> Hospital::GetWorkersOfPatient(const int patientId) const {
