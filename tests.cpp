@@ -1,5 +1,4 @@
 #include <iostream>
-#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -30,38 +29,36 @@ static int failures = 0;
         CHECK(thrown);                                                           \
     } while (0)
 
-/// Фикстура владеет объектами; Hospital хранит только указатели на них.
-/// Поэтому объекты остаются живы на протяжении каждого теста.
+/// Фикстура хранит объекты на стеке; Hospital содержит только невладеющие указатели.
+/// Поля с объектами объявлены раньше Hospital, поэтому они живут дольше него.
 struct HospitalFixture {
-    std::vector<std::shared_ptr<Doctor>> doctors;
-    std::vector<std::shared_ptr<Nurse>> nurses;
-    std::vector<std::shared_ptr<Patient>> patients;
+    Doctor doctor{1, "Врач1", "Терапевт"};
+    Nurse nurse{2, "Сестра1", "Терапия"};
+    Patient patient1{1, "Пациент1", "Грипп"};
+    Patient patient2{2, "Пациент2", "Ангина"};
     Hospital hospital;
 
     HospitalFixture() {
-        doctors.push_back(std::make_shared<Doctor>(1, "Врач1", "Терапевт"));
-        nurses.push_back(std::make_shared<Nurse>(2, "Сестра1", "Терапия"));
-        patients.push_back(std::make_shared<Patient>(1, "Пациент1", "Грипп"));
-        patients.push_back(std::make_shared<Patient>(2, "Пациент2", "Ангина"));
-
-        hospital.AddWorker(*doctors[0]);
-        hospital.AddWorker(*nurses[0]);
-        hospital.AddPatient(*patients[0]);
-        hospital.AddPatient(*patients[1]);
+        hospital.AddWorker(doctor);
+        hospital.AddWorker(nurse);
+        hospital.AddPatient(patient1);
+        hospital.AddPatient(patient2);
         hospital.AddWard(Ward(10, 1));
         hospital.AddWard(Ward(20, 2));
     }
 };
 
-static HospitalFixture MakeHospital() { return HospitalFixture{}; }
-
 static void TestPolymorphicInfo() {
-    std::unique_ptr<Person> p = std::make_unique<Doctor>(1, "Иванов", "Хирург");
-    CHECK(p->GetInfo().find("Хирург") != std::string::npos);
-    p = std::make_unique<Nurse>(2, "Петрова", "Терапия");
-    CHECK(p->GetInfo().find("Терапия") != std::string::npos);
-    p = std::make_unique<Patient>(1, "Сидоров", "Грипп");
-    CHECK(p->GetInfo().find("не размещён") != std::string::npos);
+    Doctor doctor(1, "Иванов", "Хирург");
+    Nurse nurse(2, "Петрова", "Терапия");
+    Patient patient(1, "Сидоров", "Грипп");
+
+    Person* person = &doctor;
+    CHECK(person->GetInfo().find("Хирург") != std::string::npos);
+    person = &nurse;
+    CHECK(person->GetInfo().find("Терапия") != std::string::npos);
+    person = &patient;
+    CHECK(person->GetInfo().find("не размещён") != std::string::npos);
 }
 
 static void TestMatrix() {
@@ -100,7 +97,7 @@ static void TestGenerators() {
 }
 
 static void TestWards() {
-    auto fixture = MakeHospital();
+    HospitalFixture fixture;
     Hospital& h = fixture.hospital;
     h.PlacePatientInWard(1, 10);
     CHECK_THROWS(h.PlacePatientInWard(2, 10), std::runtime_error);
@@ -114,7 +111,7 @@ static void TestWards() {
 }
 
 static void TestDuplicates() {
-    auto fixture = MakeHospital();
+    HospitalFixture fixture;
     Hospital& h = fixture.hospital;
     Doctor duplicateWorker(1, "Дубль", "X");
     Patient duplicatePatient(1, "Дубль", "X");
@@ -125,7 +122,7 @@ static void TestDuplicates() {
 }
 
 static void TestLinks() {
-    auto fixture = MakeHospital();
+    HospitalFixture fixture;
     Hospital& h = fixture.hospital;
     CHECK_THROWS(h.GetLinks(), std::logic_error);
     CHECK_THROWS(h.GetWorkersOfPatient(1), std::logic_error);
@@ -152,11 +149,12 @@ static void TestLinks() {
 }
 
 static void TestExercise() {
-    auto fixture = MakeHospital();
+    HospitalFixture fixture;
     Hospital& h = fixture.hospital;
     h.PlacePatientInWard(1, 10);
-    Exercise e(h, std::make_shared<KeyboardGenerator>(
-        [](std::size_t r, std::size_t c) { return r == c ? 1 : 0; }));
+
+    KeyboardGenerator generator([](std::size_t r, std::size_t c) { return r == c ? 1 : 0; });
+    Exercise e(h, generator);
     CHECK_THROWS(e.WorkersOfPatientInfo(1), std::logic_error);
     e.Execute();
     CHECK(e.WorkersInfo().size() == 2);
@@ -165,7 +163,6 @@ static void TestExercise() {
     CHECK(e.PatientsOfWorkerInfo(2).size() == 1);
     auto wards = e.WardsInfo();
     CHECK(wards.size() == 3 && wards[2].find("свободна") != std::string::npos);
-    CHECK_THROWS(Exercise(h, nullptr), std::invalid_argument);
 }
 
 int main() {
