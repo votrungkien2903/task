@@ -1,5 +1,4 @@
 #pragma once
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -9,8 +8,8 @@
 /// Упражнение «Больница»: заполняет матрицу связей и выдаёт пять справок.
 class Exercise {
 public:
-    /// Больница должна существовать дольше Exercise; generator не должен быть пустым.
-    Exercise(Hospital& hospital, std::shared_ptr<Generator> generator);
+    /// Больница и генератор должны существовать дольше Exercise.
+    Exercise(Hospital& hospital, const Generator& generator);
 
     /// Заполняет матрицу связей «работник - пациент» генератором.
     void Execute();
@@ -32,5 +31,5 @@ public:
 
 private:
     Hospital& hospital_;
-    std::shared_ptr<Generator> generator_;
+    const Generator& generator_;
 };
