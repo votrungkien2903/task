@@ -8,13 +8,13 @@ public:
     static constexpr int NoWard = -1;
 
     /// Конструктор: идентификатор, ФИО и диагноз.
-    Patient(int id, std::string name, std::string diagnosis);
+    Patient(const int id, const std::string& name, const std::string& diagnosis);
 
     /// Возвращает номер палаты (или NoWard, если пациент не размещён).
     int GetWardNumber() const;
 
     /// Устанавливает номер палаты.
-    void SetWardNumber(int wardNumber);
+    void SetWardNumber(const int wardNumber);
 
     /// Возвращает описание пациента.
     std::string GetInfo() const override;
