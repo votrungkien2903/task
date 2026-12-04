@@ -1,6 +1,6 @@
 #include "Ward.h"
 
-Ward::Ward(int number, int capacity) : number_(number), capacity_(capacity) {}
+Ward::Ward(const int number, const int capacity) : number_(number), capacity_(capacity) {}
 
 int Ward::GetNumber() const { return number_; }
 
