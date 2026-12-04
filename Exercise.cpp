@@ -1,6 +1,4 @@
 #include "Exercise.h"
-#include <stdexcept>
-#include <utility>
 
 namespace {
 template <typename T>
@@ -11,12 +9,10 @@ std::vector<std::string> ToLines(const std::vector<const T*>& items) {
 }
 }
 
-Exercise::Exercise(Hospital& hospital, std::shared_ptr<Generator> generator)
-    : hospital_(hospital), generator_(std::move(generator)) {
-    if (!generator_) throw std::invalid_argument("Генератор не задан");
-}
+Exercise::Exercise(Hospital& hospital, const Generator& generator)
+    : hospital_(hospital), generator_(generator) {}
 
-void Exercise::Execute() { hospital_.FillLinks(*generator_); }
+void Exercise::Execute() { hospital_.FillLinks(generator_); }
 
 std::vector<std::string> Exercise::WorkersInfo() const { return ToLines(hospital_.GetWorkers()); }
 
