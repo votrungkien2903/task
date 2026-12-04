@@ -6,5 +6,5 @@
 class MedicalWorker : public Person {
 public:
     /// Конструктор: идентификатор и ФИО.
-    MedicalWorker(int id, std::string name);
+    MedicalWorker(const int id, const std::string& name);
 };
