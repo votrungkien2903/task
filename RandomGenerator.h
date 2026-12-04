@@ -7,7 +7,7 @@
 class RandomGenerator : public Generator {
 public:
     /// Конструктор: границы диапазона. Бросает std::invalid_argument, если minValue > maxValue.
-    RandomGenerator(int minValue, int maxValue);
+    RandomGenerator(const int minValue, const int maxValue);
 
     /// Заполняет матрицу случайными числами.
     void Fill(Matrix& matrix) const override;
