@@ -2,7 +2,7 @@
 #include <stdexcept>
 #include <utility>
 
-void Hospital::AddWorker(const MedicalWorker& worker) {
+void Hospital::AddWorker(MedicalWorker& worker) {
     for (const auto* current : workers_)
         if (current->GetId() == worker.GetId())
             throw std::invalid_argument("Работник с таким id уже существует");
