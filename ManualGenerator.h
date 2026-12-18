@@ -21,7 +21,7 @@ public:
     explicit ManualGenerator(std::istream& input);
 
     // Считывает и возвращает одно значение.
-    T generate() override;
+    T generate() const override;
 };
 
 
@@ -43,7 +43,7 @@ ManualGenerator<T>::ManualGenerator(std::istream& input)
 
 // Считывает и возвращает одно значение.
 template <typename T>
-T ManualGenerator<T>::generate()
+T ManualGenerator<T>::generate() const
 {
     T value{};
 
