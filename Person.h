@@ -5,9 +5,9 @@
 class Person {
 public:
     /// Конструктор: задаёт идентификатор и ФИО.
-    Person(const int id, const std::string& name);
+    Person(const int id, const std::string name);
 
-    /// Виртуальный деструктор (удаление через указатель на базовый класс).
+    /// Виртуальный деструктор для корректной работы с базовым классом.
     virtual ~Person() = default;
 
     /// Возвращает уникальный идентификатор.
