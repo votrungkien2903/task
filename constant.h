@@ -14,7 +14,7 @@ public:
     explicit Constant(const T& value);
 
     // Возвращает постоянное значение.
-    T generate() override;
+    T generate() const override;
 };
 
 
@@ -28,7 +28,7 @@ Constant<T>::Constant(const T& value)
 
 // Возвращает постоянное значение.
 template <typename T>
-T Constant<T>::generate()
+T Constant<T>::generate() const
 {
     return value;
 }
