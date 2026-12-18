@@ -1,6 +1,6 @@
 #include "Person.h"
 
-Person::Person(const int id, const std::string& name) : id_(id), name_(name) {}
+Person::Person(const int id, const std::string name) : id_(id), name_(name) {}
 
 int Person::GetId() const { return id_; }
 
