@@ -1,6 +1,6 @@
 #include "Patient.h"
 
-Patient::Patient(const int id, const std::string& name, const std::string& diagnosis)
+Patient::Patient(const int id, const std::string name, const std::string diagnosis)
     : Person(id, name), diagnosis_(diagnosis), wardNumber_(NoWard) {}
 
 int Patient::GetWardNumber() const { return wardNumber_; }
