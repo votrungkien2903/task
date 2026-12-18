@@ -16,9 +16,9 @@
 /// ненулевой элемент = «работник наблюдает пациента».
 class Hospital {
 public:
-    /// Добавляет работника по константной ссылке. Объект должен существовать дольше Hospital.
+    /// Добавляет работника. Объект должен существовать дольше Hospital.
     /// Бросает std::invalid_argument при повторе id.
-    void AddWorker(const MedicalWorker& worker);
+    void AddWorker(MedicalWorker& worker);
 
     /// Добавляет пациента по ссылке, поскольку Hospital изменяет его номер палаты.
     /// Объект должен существовать дольше Hospital. Бросает std::invalid_argument при повторе id.
