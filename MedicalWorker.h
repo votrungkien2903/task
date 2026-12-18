@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+
 #include "Person.h"
 
 /// Абстрактный медицинский работник: общий предок врача и медсестры.
@@ -6,5 +8,5 @@
 class MedicalWorker : public Person {
 public:
     /// Конструктор: идентификатор и ФИО.
-    MedicalWorker(const int id, const std::string& name);
+    MedicalWorker(const int id, const std::string name);
 };
