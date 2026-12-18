@@ -9,7 +9,7 @@ class RandomGenerator : public Generator<int>
 {
 private:
     // Генератор псевдослучайных чисел.
-    std::mt19937 engine;
+    mutable std::mt19937 engine;
 
     // Равномерное распределение случайных чисел.
     std::uniform_int_distribution<int> distribution;
@@ -19,7 +19,7 @@ public:
     RandomGenerator(const int minValue, const int maxValue);
 
     // Возвращает одно случайное число.
-    int generate() override;
+    int generate() const override;
 };
 
 
@@ -37,7 +37,7 @@ inline RandomGenerator::RandomGenerator(const int minValue, const int maxValue)
 
 
 // Возвращает одно случайное число.
-inline int RandomGenerator::generate()
+inline int RandomGenerator::generate() const
 {
     return distribution(engine);
 }
