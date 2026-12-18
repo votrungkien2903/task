@@ -4,7 +4,6 @@
 #include <istream>
 #include <ostream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -53,8 +52,10 @@ public:
     /**
      * @brief Заполняет матрицу значениями, полученными от генератора.
      * @param generator Генератор, предоставляющий значения для элементов матрицы.
+     * @details Значения записываются во временную матрицу. Если генерация
+     *          завершается исключением, исходное содержимое матрицы не изменяется.
      */
-    void fill(Generator<T>& generator);
+    void fill(const Generator<T>& generator);
 
     // Возвращает строку матрицы по индексу.
     std::vector<T>& operator[](const std::size_t index);
@@ -157,16 +158,10 @@ std::size_t Matrix<T>::getCols() const
 }
 
 
-/**
- * @brief Заполняет все элементы матрицы значениями из генератора.
- * @param generator Генератор, который последовательно создает значения элементов.
- * @details Значения сначала записываются во временную матрицу. Если генерация
- *          завершается исключением, исходное содержимое матрицы остается без изменений.
- */
+// Заполняет матрицу значениями из генератора.
 template <typename T>
-void Matrix<T>::fill(Generator<T>& generator)
+void Matrix<T>::fill(const Generator<T>& generator)
 {
-    // Используем временные данные, чтобы сохранить матрицу при ошибке генерации.
     std::vector<std::vector<T>> newData(data);
 
     for (std::size_t i = 0; i < rows; ++i)
@@ -216,7 +211,7 @@ std::string Matrix<T>::toString() const
 
         if (i + 1 < rows)
         {
-            output << '\n';
+            output << '\\n';
         }
     }
 
