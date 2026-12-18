@@ -15,11 +15,23 @@
 #include "Patient.h"
 #include "RandomGenerator.h"
 
+/// Способ заполнения матрицы связей.
+enum class GeneratorChoice {
+    Constant = 1,
+    Random = 2,
+    Keyboard = 3
+};
+
 /// Выводит заголовок и список строк в стандартный поток вывода.
 static void PrintLines(const std::string& title, const std::vector<std::string>& lines) {
     std::cout << "\n=== " << title << " ===\n";
     if (lines.empty()) std::cout << "  (нет)\n";
     for (const auto& line : lines) std::cout << "  " << line << '\n';
+}
+
+/// Выводит сведения о человеке через интерфейс базового класса.
+static void PrintPersonInfo(const Person& person) {
+    std::cout << person.GetInfo() << '\n';
 }
 
 /// Выводит матрицу связей «работник - пациент» с подписями идентификаторов.
@@ -36,6 +48,19 @@ static void PrintLinks(const Hospital& hospital) {
         for (std::size_t c = 0; c < patients.size(); ++c) std::cout << std::setw(3) << links.Get(r, c);
         std::cout << '\n';
     }
+}
+
+/// Выполняет упражнение и выводит все пять справок.
+static void RunExercise(Hospital& hospital, const Generator& generator) {
+    Exercise exercise(hospital, generator);
+    exercise.Execute();
+    PrintLinks(hospital);
+
+    PrintLines("1. Медицинские работники", exercise.WorkersInfo());
+    PrintLines("2. Работники, наблюдающие пациента id=3", exercise.WorkersOfPatientInfo(3));
+    PrintLines("3. Пациенты", exercise.PatientsInfo());
+    PrintLines("4. Пациенты работника id=2", exercise.PatientsOfWorkerInfo(2));
+    PrintLines("5. Нахождение пациентов по палатам", exercise.WardsInfo());
 }
 
 /// Точка входа: демонстрация работы библиотеки HospitalLib.
@@ -65,46 +90,48 @@ int main() {
     hospital.PlacePatientInWard(2, 102);
     hospital.PlacePatientInWard(3, 101);
 
-    // Полиморфная коллекция указателей на базовый класс.
-    std::vector<Person*> people = {&doctor1, &doctor2, &nurse1, &patient1, &patient2, &patient3};
-    std::cout << "=== Все люди (итерация по коллекции указателей на базовый класс) ===\n";
-    for (const Person* person : people) std::cout << person->GetInfo() << '\n';
+    std::cout << "=== Все люди ===\n";
+    PrintPersonInfo(doctor1);
+    PrintPersonInfo(doctor2);
+    PrintPersonInfo(nurse1);
+    PrintPersonInfo(patient1);
+    PrintPersonInfo(patient2);
+    PrintPersonInfo(patient3);
 
     std::cout << "\nСпособ заполнения матрицы связей:\n"
-                 "  1 - константа (все связи есть)\n"
-                 "  2 - случайно\n"
-                 "  3 - с клавиатуры\n"
+                 "  " << static_cast<int>(GeneratorChoice::Constant) << " - константа (все связи есть)\n"
+                 "  " << static_cast<int>(GeneratorChoice::Random) << " - случайно\n"
+                 "  " << static_cast<int>(GeneratorChoice::Keyboard) << " - с клавиатуры\n"
                  "Ваш выбор: ";
-    int choice = 2;
-    if (!(std::cin >> choice)) choice = 2;
+    int input = static_cast<int>(GeneratorChoice::Random);
+    if (!(std::cin >> input)) input = static_cast<int>(GeneratorChoice::Random);
 
-    // Все генераторы создаются на стеке; указатель не владеет выбранным объектом.
-    ConstantGenerator constantGenerator(1);
-    RandomGenerator randomGenerator(0, 1);
-    const auto workers = hospital.GetWorkers();
-    const auto patients = hospital.GetPatients();
-    KeyboardGenerator keyboardGenerator([workers, patients](std::size_t r, std::size_t c) {
-        int value = 0;
-        std::cout << "  Работник id=" << workers[r]->GetId() << " наблюдает пациента id="
-                  << patients[c]->GetId() << "? (1 - да, 0 - нет): ";
-        if (!(std::cin >> value)) value = 0;
-        return value;
-    });
-
-    Generator* generator = &randomGenerator;
-    if (choice == 1) generator = &constantGenerator;
-    else if (choice == 3) generator = &keyboardGenerator;
-
-    {
-        Exercise exercise(hospital, *generator);
-        exercise.Execute();
-        PrintLinks(hospital);
-
-        PrintLines("1. Медицинские работники", exercise.WorkersInfo());
-        PrintLines("2. Работники, наблюдающие пациента id=3", exercise.WorkersOfPatientInfo(3));
-        PrintLines("3. Пациенты", exercise.PatientsInfo());
-        PrintLines("4. Пациенты работника id=2", exercise.PatientsOfWorkerInfo(2));
-        PrintLines("5. Нахождение пациентов по палатам", exercise.WardsInfo());
+    switch (static_cast<GeneratorChoice>(input)) {
+    case GeneratorChoice::Constant: {
+        const ConstantGenerator generator(1);
+        RunExercise(hospital, generator);
+        break;
+    }
+    case GeneratorChoice::Keyboard: {
+        const auto workers = hospital.GetWorkers();
+        const auto patients = hospital.GetPatients();
+        const KeyboardGenerator generator([workers, patients](std::size_t row, std::size_t col) {
+            int value = 0;
+            std::cout << "  Работник id=" << workers[row]->GetId()
+                      << " наблюдает пациента id=" << patients[col]->GetId()
+                      << "? (1 - да, 0 - нет): ";
+            if (!(std::cin >> value)) value = 0;
+            return value;
+        });
+        RunExercise(hospital, generator);
+        break;
+    }
+    case GeneratorChoice::Random:
+    default: {
+        const RandomGenerator generator(0, 1);
+        RunExercise(hospital, generator);
+        break;
+    }
     }
     return 0;
 }
