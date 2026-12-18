@@ -211,7 +211,7 @@ std::string Matrix<T>::toString() const
 
         if (i + 1 < rows)
         {
-            output << '\\n';
+            output << '\n';
         }
     }
 
