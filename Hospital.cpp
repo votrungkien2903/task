@@ -44,13 +44,13 @@ void Hospital::FillLinks(const Generator& generator) {
     if (workers_.empty() || patients_.empty())
         throw std::logic_error("Для создания связей нужен хотя бы один работник и один пациент");
 
-    for (const auto* worker : workers_)
-        const_cast<MedicalWorker*>(worker)->ClearPatients();
+    for (auto* worker : workers_)
+        worker->ClearPatients();
     for (auto* patient : patients_)
         patient->ClearWorkers();
 
     for (std::size_t workerIndex = 0; workerIndex < workers_.size(); ++workerIndex) {
-        MedicalWorker& worker = *const_cast<MedicalWorker*>(workers_[workerIndex]);
+        MedicalWorker& worker = *workers_[workerIndex];
         for (std::size_t patientIndex = 0; patientIndex < patients_.size(); ++patientIndex) {
             Patient& patient = *patients_[patientIndex];
             if (generator.IsAssigned(workerIndex, patientIndex)) {
@@ -62,7 +62,7 @@ void Hospital::FillLinks(const Generator& generator) {
 }
 
 std::vector<const MedicalWorker*> Hospital::GetWorkers() const {
-    return workers_;
+    return std::vector<const MedicalWorker*>(workers_.begin(), workers_.end());
 }
 
 std::vector<const MedicalWorker*> Hospital::GetWorkersOfPatient(const int patientId) const {
