@@ -1,18 +1,22 @@
 #pragma once
+#include <vector>
 
-/// Палата больницы.
+class Patient;
+
+/// Палата больницы с собственным списком находящихся в ней пациентов.
 class Ward {
 public:
-    /// Конструктор: номер палаты и вместимость (количество коек).
     Ward(const int number, const int capacity);
 
-    /// Возвращает номер палаты.
     int GetNumber() const;
-
-    /// Возвращает вместимость палаты.
     int GetCapacity() const;
+
+    void AddPatient(Patient& patient);
+    void RemovePatient(const Patient& patient);
+    std::vector<const Patient*> GetPatients() const;
 
 private:
     int number_;
     int capacity_;
+    std::vector<Patient*> patients_;
 };
