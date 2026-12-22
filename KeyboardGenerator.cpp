@@ -6,7 +6,6 @@ KeyboardGenerator::KeyboardGenerator(ValueSupplier supplier) : supplier_(std::mo
     if (!supplier_) throw std::invalid_argument("Поставщик значений не задан");
 }
 
-void KeyboardGenerator::Fill(Matrix& matrix) const {
-    for (std::size_t r = 0; r < matrix.GetRows(); ++r)
-        for (std::size_t c = 0; c < matrix.GetCols(); ++c) matrix.Set(r, c, supplier_(r, c));
+bool KeyboardGenerator::IsAssigned(const std::size_t workerIndex, const std::size_t patientIndex) const {
+    return supplier_(workerIndex, patientIndex) != 0;
 }
