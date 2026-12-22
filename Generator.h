@@ -1,12 +1,11 @@
 #pragma once
-#include "Matrix.h"
+#include <cstddef>
 
-/// Абстрактный генератор: определяет способ заполнения матрицы связей (паттерн «Стратегия»).
+/// Абстрактная стратегия определения связи между работником и пациентом.
 class Generator {
 public:
-    /// Виртуальный деструктор (удаление через указатель на базовый класс).
     virtual ~Generator();
 
-    /// Заполняет все элементы матрицы (полиморфный метод).
-    virtual void Fill(Matrix& matrix) const = 0;
+    /// Возвращает true, если работник с индексом workerIndex наблюдает пациента patientIndex.
+    virtual bool IsAssigned(std::size_t workerIndex, std::size_t patientIndex) const = 0;
 };
