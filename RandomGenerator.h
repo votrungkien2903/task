@@ -3,14 +3,11 @@
 
 #include "Generator.h"
 
-/// Генератор случайного заполнения: целые числа из отрезка [minValue, maxValue].
+/// Генератор случайного решения о связи в заданном целочисленном диапазоне.
 class RandomGenerator : public Generator {
 public:
-    /// Конструктор: границы диапазона. Бросает std::invalid_argument, если minValue > maxValue.
     RandomGenerator(const int minValue, const int maxValue);
-
-    /// Заполняет матрицу случайными числами.
-    void Fill(Matrix& matrix) const override;
+    bool IsAssigned(std::size_t workerIndex, std::size_t patientIndex) const override;
 
 private:
     mutable std::mt19937 engine_;
