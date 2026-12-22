@@ -33,7 +33,7 @@ private:
     std::size_t FindPatientIndex(const int id) const;
     Ward& FindWard(const int number);
 
-    std::vector<const MedicalWorker*> workers_;
+    std::vector<MedicalWorker*> workers_;
     std::vector<Patient*> patients_;
     std::vector<Ward> wards_;
 };
