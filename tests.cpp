@@ -7,7 +7,6 @@
 #include "Exercise.h"
 #include "Hospital.h"
 #include "KeyboardGenerator.h"
-#include "Matrix.h"
 #include "Nurse.h"
 #include "Patient.h"
 #include "RandomGenerator.h"
@@ -29,8 +28,6 @@ static int failures = 0;
         CHECK(thrown);                                                           \
     } while (0)
 
-/// Фикстура хранит объекты на стеке; Hospital содержит только невладеющие указатели.
-/// Поля с объектами объявлены раньше Hospital, поэтому они живут дольше него.
 struct HospitalFixture {
     Doctor doctor{1, "Врач1", "Терапевт"};
     Nurse nurse{2, "Сестра1", "Терапия"};
@@ -61,88 +58,81 @@ static void TestPolymorphicInfo() {
     CHECK(person->GetInfo().find("не размещён") != std::string::npos);
 }
 
-static void TestMatrix() {
-    Matrix m(2, 3);
-    CHECK(m.GetRows() == 2 && m.GetCols() == 3 && m.Get(1, 2) == 0);
-    m.Set(1, 2, 5);
-    CHECK(m.Get(1, 2) == 5);
-    CHECK_THROWS(m.Get(2, 0), std::out_of_range);
-    CHECK_THROWS(m.Set(0, 3, 1), std::out_of_range);
-    CHECK_THROWS(Matrix(0, 3), std::invalid_argument);
-}
-
 static void TestGenerators() {
-    Matrix m(2, 2);
-    ConstantGenerator(7).Fill(m);
-    CHECK(m.Get(0, 0) == 7 && m.Get(1, 1) == 7);
+    CHECK(ConstantGenerator(1).IsAssigned(0, 0));
+    CHECK(!ConstantGenerator(0).IsAssigned(2, 3));
 
-    Matrix big(20, 20);
-    RandomGenerator(0, 1).Fill(big);
-    bool zero = false, one = false, inRange = true;
-    for (std::size_t r = 0; r < 20; ++r)
-        for (std::size_t c = 0; c < 20; ++c) {
-            int v = big.Get(r, c);
-            zero = zero || v == 0;
-            one = one || v == 1;
-            inRange = inRange && (v == 0 || v == 1);
-        }
-    CHECK(zero && one && inRange);
+    RandomGenerator random(0, 1);
+    bool sawAssigned = false;
+    bool sawUnassigned = false;
+    for (int i = 0; i < 500; ++i) {
+        const bool assigned = random.IsAssigned(0, 0);
+        sawAssigned = sawAssigned || assigned;
+        sawUnassigned = sawUnassigned || !assigned;
+    }
+    CHECK(sawAssigned && sawUnassigned);
     CHECK_THROWS(RandomGenerator(5, 1), std::invalid_argument);
 
     int counter = 0;
-    KeyboardGenerator k([&counter](std::size_t, std::size_t) { return ++counter; });
-    k.Fill(m);
-    CHECK(m.Get(0, 0) == 1 && m.Get(0, 1) == 2 && m.Get(1, 1) == 4);
+    KeyboardGenerator keyboard([&counter](std::size_t, std::size_t) { return ++counter; });
+    CHECK(keyboard.IsAssigned(0, 0));
+    CHECK(keyboard.IsAssigned(0, 1));
+    CHECK(keyboard.IsAssigned(1, 0));
+    CHECK(keyboard.IsAssigned(1, 1));
     CHECK_THROWS(KeyboardGenerator(nullptr), std::invalid_argument);
 }
 
 static void TestWards() {
     HospitalFixture fixture;
-    Hospital& h = fixture.hospital;
-    h.PlacePatientInWard(1, 10);
-    CHECK_THROWS(h.PlacePatientInWard(2, 10), std::runtime_error);
-    h.PlacePatientInWard(2, 20);
-    auto byWard = h.GetPatientsByWard();
-    CHECK(byWard.size() == 2 && byWard[10].size() == 1 && byWard[20].size() == 1);
-    h.PlacePatientInWard(1, 20);
-    CHECK(h.GetPatientsByWard()[10].empty());
-    CHECK_THROWS(h.PlacePatientInWard(1, 999), std::invalid_argument);
-    CHECK_THROWS(h.PlacePatientInWard(99, 10), std::invalid_argument);
+    Hospital& hospital = fixture.hospital;
+    hospital.PlacePatientInWard(1, 10);
+    CHECK(fixture.patient1.GetWardNumber() == 10);
+    CHECK(fixture.hospital.GetPatientsByWard().at(10).size() == 1);
+    CHECK_THROWS(hospital.PlacePatientInWard(2, 10), std::runtime_error);
+
+    hospital.PlacePatientInWard(2, 20);
+    hospital.PlacePatientInWard(1, 20);
+    CHECK(hospital.GetPatientsByWard().at(10).empty());
+    CHECK(hospital.GetPatientsByWard().at(20).size() == 2);
+    CHECK_THROWS(hospital.PlacePatientInWard(1, 999), std::invalid_argument);
+    CHECK_THROWS(hospital.PlacePatientInWard(99, 10), std::invalid_argument);
 }
 
 static void TestDuplicates() {
     HospitalFixture fixture;
-    Hospital& h = fixture.hospital;
     Doctor duplicateWorker(1, "Дубль", "X");
     Patient duplicatePatient(1, "Дубль", "X");
-    CHECK_THROWS(h.AddWorker(duplicateWorker), std::invalid_argument);
-    CHECK_THROWS(h.AddPatient(duplicatePatient), std::invalid_argument);
-    CHECK_THROWS(h.AddWard(Ward(10, 3)), std::invalid_argument);
-    CHECK_THROWS(h.AddWard(Ward(30, 0)), std::invalid_argument);
+    CHECK_THROWS(fixture.hospital.AddWorker(duplicateWorker), std::invalid_argument);
+    CHECK_THROWS(fixture.hospital.AddPatient(duplicatePatient), std::invalid_argument);
+    CHECK_THROWS(fixture.hospital.AddWard(Ward(10, 3)), std::invalid_argument);
+    CHECK_THROWS(fixture.hospital.AddWard(Ward(30, 0)), std::invalid_argument);
 }
 
-static void TestLinks() {
+static void TestVectorLinks() {
     HospitalFixture fixture;
-    Hospital& h = fixture.hospital;
-    CHECK_THROWS(h.GetLinks(), std::logic_error);
-    CHECK_THROWS(h.GetWorkersOfPatient(1), std::logic_error);
+    Hospital& hospital = fixture.hospital;
 
     ConstantGenerator all(1);
-    h.FillLinks(all);
-    CHECK(h.GetWorkersOfPatient(1).size() == 2 && h.GetPatientsOfWorker(1).size() == 2);
+    hospital.FillLinks(all);
+    CHECK(hospital.GetWorkersOfPatient(1).size() == 2);
+    CHECK(hospital.GetPatientsOfWorker(1).size() == 2);
+    CHECK(fixture.doctor.GetPatients().size() == 2);
+    CHECK(fixture.patient1.GetWorkers().size() == 2);
 
-    KeyboardGenerator diagonal([](std::size_t r, std::size_t c) { return r == c ? 1 : 0; });
-    h.FillLinks(diagonal);
-    auto workers = h.GetWorkersOfPatient(2);
+    KeyboardGenerator diagonal([](std::size_t workerIndex, std::size_t patientIndex) {
+        return workerIndex == patientIndex ? 1 : 0;
+    });
+    hospital.FillLinks(diagonal);
+    const auto workers = hospital.GetWorkersOfPatient(2);
     CHECK(workers.size() == 1 && workers[0]->GetId() == 2);
-    auto patients = h.GetPatientsOfWorker(1);
+    const auto patients = hospital.GetPatientsOfWorker(1);
     CHECK(patients.size() == 1 && patients[0]->GetId() == 1);
-    CHECK_THROWS(h.GetWorkersOfPatient(99), std::invalid_argument);
-    CHECK_THROWS(h.GetPatientsOfWorker(99), std::invalid_argument);
+    CHECK_THROWS(hospital.GetWorkersOfPatient(99), std::invalid_argument);
+    CHECK_THROWS(hospital.GetPatientsOfWorker(99), std::invalid_argument);
 
     Patient extraPatient(3, "Пациент3", "Ожог");
-    h.AddPatient(extraPatient);
-    CHECK_THROWS(h.GetLinks(), std::logic_error);
+    hospital.AddPatient(extraPatient);
+    CHECK(hospital.GetWorkersOfPatient(3).empty());
 
     Hospital empty;
     CHECK_THROWS(empty.FillLinks(all), std::logic_error);
@@ -150,28 +140,28 @@ static void TestLinks() {
 
 static void TestExercise() {
     HospitalFixture fixture;
-    Hospital& h = fixture.hospital;
-    h.PlacePatientInWard(1, 10);
+    fixture.hospital.PlacePatientInWard(1, 10);
 
-    KeyboardGenerator generator([](std::size_t r, std::size_t c) { return r == c ? 1 : 0; });
-    Exercise e(h, generator);
-    CHECK_THROWS(e.WorkersOfPatientInfo(1), std::logic_error);
-    e.Execute();
-    CHECK(e.WorkersInfo().size() == 2);
-    CHECK(e.PatientsInfo().size() == 2);
-    CHECK(e.WorkersOfPatientInfo(1).size() == 1);
-    CHECK(e.PatientsOfWorkerInfo(2).size() == 1);
-    auto wards = e.WardsInfo();
+    KeyboardGenerator generator([](std::size_t workerIndex, std::size_t patientIndex) {
+        return workerIndex == patientIndex ? 1 : 0;
+    });
+    Exercise exercise(fixture.hospital, generator);
+    exercise.Execute();
+
+    CHECK(exercise.WorkersInfo().size() == 2);
+    CHECK(exercise.PatientsInfo().size() == 2);
+    CHECK(exercise.WorkersOfPatientInfo(1).size() == 1);
+    CHECK(exercise.PatientsOfWorkerInfo(2).size() == 1);
+    const auto wards = exercise.WardsInfo();
     CHECK(wards.size() == 3 && wards[2].find("свободна") != std::string::npos);
 }
 
 int main() {
     TestPolymorphicInfo();
-    TestMatrix();
     TestGenerators();
     TestWards();
     TestDuplicates();
-    TestLinks();
+    TestVectorLinks();
     TestExercise();
     std::cout << (failures == 0 ? "Все тесты пройдены\n" : "Есть ошибки\n");
     return failures == 0 ? 0 : 1;
