@@ -11,7 +11,6 @@ int CheckedMin(const int minValue, const int maxValue) {
 RandomGenerator::RandomGenerator(const int minValue, const int maxValue)
     : engine_(std::random_device{}()), distribution_(CheckedMin(minValue, maxValue), maxValue) {}
 
-void RandomGenerator::Fill(Matrix& matrix) const {
-    for (std::size_t r = 0; r < matrix.GetRows(); ++r)
-        for (std::size_t c = 0; c < matrix.GetCols(); ++c) matrix.Set(r, c, distribution_(engine_));
+bool RandomGenerator::IsAssigned(std::size_t, std::size_t) const {
+    return distribution_(engine_) != 0;
 }
