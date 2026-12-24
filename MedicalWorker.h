@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -11,15 +12,11 @@ class MedicalWorker : public Person {
 public:
     MedicalWorker(const int id, const std::string name);
 
-    /// Добавляет пациента в список наблюдаемых.
     void AddPatient(Patient& patient);
-    /// Удаляет пациента из списка наблюдаемых.
     void RemovePatient(const Patient& patient);
-    /// Удаляет все связи с пациентами.
     void ClearPatients();
-    /// Возвращает список наблюдаемых пациентов.
-    std::vector<const Patient*> GetPatients() const;
+    std::vector<std::reference_wrapper<const Patient>> GetPatients() const;
 
 private:
-    std::vector<Patient*> patients_;
+    std::vector<std::reference_wrapper<Patient>> patients_;
 };
