@@ -33,12 +33,15 @@ static void PrintPersonInfo(const Person& person) {
 
 static void PrintAssignments(const Hospital& hospital) {
     std::cout << "\nСвязи между медицинскими работниками и пациентами:\n";
-    for (const auto* worker : hospital.GetWorkers()) {
-        std::cout << "  " << worker->GetName() << ":";
-        const auto patients = worker->GetPatients();
+    for (const auto& workerReference : hospital.GetWorkers()) {
+        const MedicalWorker& worker = workerReference.get();
+        std::cout << "  " << worker.GetName() << ":";
+        const auto patients = worker.GetPatients();
         if (patients.empty()) std::cout << " нет пациентов";
-        for (const auto* patient : patients)
-            std::cout << " [id=" << patient->GetId() << "] " << patient->GetName();
+        for (const auto& patientReference : patients) {
+            const Patient& patient = patientReference.get();
+            std::cout << " [id=" << patient.GetId() << "] " << patient.GetName();
+        }
         std::cout << '\n';
     }
 }
@@ -59,7 +62,6 @@ int main() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
-    // Объекты создаются на стеке; Hospital хранит невладеющие указатели на них.
     Doctor doctor1(1, "Иванов Иван Иванович", "Терапевт");
     Doctor doctor2(2, "Петрова Анна Сергеевна", "Хирург");
     Nurse nurse1(3, "Сидорова Мария Павловна", "Хирургическое отделение");
@@ -108,8 +110,8 @@ int main() {
         const auto patients = hospital.GetPatients();
         const KeyboardGenerator generator([workers, patients](std::size_t workerIndex, std::size_t patientIndex) {
             int value = 0;
-            std::cout << "  Работник " << workers[workerIndex]->GetName()
-                      << " наблюдает пациента " << patients[patientIndex]->GetName()
+            std::cout << "  Работник " << workers[workerIndex].get().GetName()
+                      << " наблюдает пациента " << patients[patientIndex].get().GetName()
                       << "? (1 - да, 0 - нет): ";
             if (!(std::cin >> value)) value = 0;
             return value;
