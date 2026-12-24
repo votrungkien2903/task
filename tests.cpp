@@ -17,7 +17,7 @@ static int failures = 0;
     do {                                                                         \
         if (!(cond)) {                                                           \
             ++failures;                                                          \
-            std::cerr << "ПРОВАЛ: " #cond " (строка " << __LINE__ << ")\n";     \
+            std::cerr << "ПРОВАЛ: " #cond " (строка " << __LINE__ << ")\\n";     \
         }                                                                        \
     } while (0)
 
@@ -50,12 +50,12 @@ static void TestPolymorphicInfo() {
     Nurse nurse(2, "Петрова", "Терапия");
     Patient patient(1, "Сидоров", "Грипп");
 
-    Person* person = &doctor;
-    CHECK(person->GetInfo().find("Хирург") != std::string::npos);
-    person = &nurse;
-    CHECK(person->GetInfo().find("Терапия") != std::string::npos);
-    person = &patient;
-    CHECK(person->GetInfo().find("не размещён") != std::string::npos);
+    Person& person = doctor;
+    CHECK(person.GetInfo().find("Хирург") != std::string::npos);
+    Person& nursePerson = nurse;
+    CHECK(nursePerson.GetInfo().find("Терапия") != std::string::npos);
+    Person& patientPerson = patient;
+    CHECK(patientPerson.GetInfo().find("не размещён") != std::string::npos);
 }
 
 static void TestGenerators() {
@@ -87,7 +87,7 @@ static void TestWards() {
     Hospital& hospital = fixture.hospital;
     hospital.PlacePatientInWard(1, 10);
     CHECK(fixture.patient1.GetWardNumber() == 10);
-    CHECK(fixture.hospital.GetPatientsByWard().at(10).size() == 1);
+    CHECK(hospital.GetPatientsByWard().at(10).size() == 1);
     CHECK_THROWS(hospital.PlacePatientInWard(2, 10), std::runtime_error);
 
     hospital.PlacePatientInWard(2, 20);
@@ -124,9 +124,9 @@ static void TestVectorLinks() {
     });
     hospital.FillLinks(diagonal);
     const auto workers = hospital.GetWorkersOfPatient(2);
-    CHECK(workers.size() == 1 && workers[0]->GetId() == 2);
+    CHECK(workers.size() == 1 && workers[0].get().GetId() == 2);
     const auto patients = hospital.GetPatientsOfWorker(1);
-    CHECK(patients.size() == 1 && patients[0]->GetId() == 1);
+    CHECK(patients.size() == 1 && patients[0].get().GetId() == 1);
     CHECK_THROWS(hospital.GetWorkersOfPatient(99), std::invalid_argument);
     CHECK_THROWS(hospital.GetPatientsOfWorker(99), std::invalid_argument);
 
@@ -153,7 +153,7 @@ static void TestExercise() {
     CHECK(exercise.WorkersOfPatientInfo(1).size() == 1);
     CHECK(exercise.PatientsOfWorkerInfo(2).size() == 1);
     const auto wards = exercise.WardsInfo();
-    CHECK(wards.size() == 3 && wards[2].find("свободна") != std::string::npos);
+    CHECK(wards.size() == 2 && wards[1].find("свободна") != std::string::npos);
 }
 
 int main() {
@@ -163,6 +163,6 @@ int main() {
     TestDuplicates();
     TestVectorLinks();
     TestExercise();
-    std::cout << (failures == 0 ? "Все тесты пройдены\n" : "Есть ошибки\n");
+    std::cout << (failures == 0 ? "Все тесты пройдены\\n" : "Есть ошибки\\n");
     return failures == 0 ? 0 : 1;
 }
