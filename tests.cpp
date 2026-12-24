@@ -17,7 +17,7 @@ static int failures = 0;
     do {                                                                         \
         if (!(cond)) {                                                           \
             ++failures;                                                          \
-            std::cerr << "ПРОВАЛ: " #cond " (строка " << __LINE__ << ")\\n";     \
+            std::cerr << "ПРОВАЛ: " #cond " (строка " << __LINE__ << ")\n";     \
         }                                                                        \
     } while (0)
 
@@ -163,6 +163,6 @@ int main() {
     TestDuplicates();
     TestVectorLinks();
     TestExercise();
-    std::cout << (failures == 0 ? "Все тесты пройдены\\n" : "Есть ошибки\\n");
+    std::cout << (failures == 0 ? "Все тесты пройдены\n" : "Есть ошибки\n");
     return failures == 0 ? 0 : 1;
 }
