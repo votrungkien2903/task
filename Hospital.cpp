@@ -1,12 +1,7 @@
 #include "Hospital.h"
-#include <algorithm>
 #include <stdexcept>
 
 void Hospital::AddWorker(MedicalWorker& worker) {
-    const auto found = std::find_if(workers_.begin(), workers_.end(),
-        [&worker](const auto& current) { return &current.get() == &worker; });
-    if (found != workers_.end())
-        throw std::invalid_argument("Работник с таким id уже существует");
     for (const auto& current : workers_)
         if (current.get().GetId() == worker.GetId())
             throw std::invalid_argument("Работник с таким id уже существует");
