@@ -2,9 +2,11 @@
 
 namespace {
 template <typename T>
-std::vector<std::string> ToLines(const std::vector<const T*>& items) {
+std::vector<std::string> ToLines(
+    const std::vector<std::reference_wrapper<const T>>& items) {
     std::vector<std::string> lines;
-    for (const T* item : items) lines.push_back(item->GetInfo());
+    lines.reserve(items.size());
+    for (const auto& item : items) lines.push_back(item.get().GetInfo());
     return lines;
 }
 }
@@ -34,7 +36,7 @@ std::vector<std::string> Exercise::WardsInfo() const {
             continue;
         }
         lines.push_back("Палата " + std::to_string(number) + ":");
-        for (const Patient* patient : patients) lines.push_back("  " + patient->GetInfo());
+        for (const auto& patient : patients) lines.push_back("  " + patient.get().GetInfo());
     }
     return lines;
 }
