@@ -124,9 +124,9 @@ static void TestVectorLinks() {
     });
     hospital.FillLinks(diagonal);
     const auto workers = hospital.GetWorkersOfPatient(2);
-    CHECK(workers.size() == 1 && workers[0]->GetId() == 2);
+    CHECK(workers.size() == 1 && workers[0].get().GetId() == 2);
     const auto patients = hospital.GetPatientsOfWorker(1);
-    CHECK(patients.size() == 1 && patients[0]->GetId() == 1);
+    CHECK(patients.size() == 1 && patients[0].get().GetId() == 1);
     CHECK_THROWS(hospital.GetWorkersOfPatient(99), std::invalid_argument);
     CHECK_THROWS(hospital.GetPatientsOfWorker(99), std::invalid_argument);
 
