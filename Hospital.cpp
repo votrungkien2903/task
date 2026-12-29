@@ -6,7 +6,6 @@ void Hospital::AddWorker(MedicalWorker& worker) {
         if (current->GetId() == worker.GetId())
             throw std::invalid_argument("Работник с таким id уже существует");
     workers_.push_back(&worker);
-    
 }
 
 void Hospital::AddPatient(Patient& patient) {
@@ -28,15 +27,11 @@ void Hospital::AddWard(const Ward& ward) {
 void Hospital::PlacePatientInWard(const int patientId, const int wardNumber) {
     Patient& patient = *patients_[FindPatientIndex(patientId)];
     Ward& targetWard = FindWard(wardNumber);
-
     if (patient.GetWardNumber() == wardNumber) return;
-
     if (targetWard.GetPatients().size() >= static_cast<std::size_t>(targetWard.GetCapacity()))
         throw std::runtime_error("В палате нет свободных мест");
-
     if (patient.GetWardNumber() != Patient::NoWard)
         FindWard(patient.GetWardNumber()).RemovePatient(patient);
-
     targetWard.AddPatient(patient);
     patient.SetWardNumber(wardNumber);
 }
@@ -44,12 +39,8 @@ void Hospital::PlacePatientInWard(const int patientId, const int wardNumber) {
 void Hospital::FillLinks(const Generator& generator) {
     if (workers_.empty() || patients_.empty())
         throw std::logic_error("Для создания связей нужен хотя бы один работник и один пациент");
-
-    for (auto* worker : workers_)
-        worker->ClearPatients();
-    for (auto* patient : patients_)
-        patient->ClearWorkers();
-
+    for (auto* worker : workers_) worker->ClearPatients();
+    for (auto* patient : patients_) patient->ClearWorkers();
     for (std::size_t workerIndex = 0; workerIndex < workers_.size(); ++workerIndex) {
         MedicalWorker& worker = *workers_[workerIndex];
         for (std::size_t patientIndex = 0; patientIndex < patients_.size(); ++patientIndex) {
@@ -62,29 +53,28 @@ void Hospital::FillLinks(const Generator& generator) {
     }
 }
 
-const std::vector<std::reference_wrapper<const MedicalWorker>>& Hospital::GetWorkers() const {
-    return workersView_;
+std::vector<const MedicalWorker*> Hospital::GetWorkers() const {
+    return std::vector<const MedicalWorker*>(workers_.begin(), workers_.end());
 }
 
-std::vector<std::reference_wrapper<const MedicalWorker>> Hospital::GetWorkersOfPatient(const int patientId) const {
-    return *patients_[FindPatientIndex(patientId)].GetWorkers();
+std::vector<const MedicalWorker*> Hospital::GetWorkersOfPatient(const int patientId) const {
+    return patients_[FindPatientIndex(patientId)]->GetWorkers();
 }
 
-std::vector<std::reference_wrapper<const Patient>> Hospital::GetPatients() const {
-    std::vector<std::reference_wrapper<const Patient>> result;
+std::vector<const Patient*> Hospital::GetPatients() const {
+    std::vector<const Patient*> result;
     result.reserve(patients_.size());
-    for (const auto& patient : patients_) result.push_back(patient);
+    for (const auto* patient : patients_) result.push_back(patient);
     return result;
 }
 
-std::vector<std::reference_wrapper<const Patient>> Hospital::GetPatientsOfWorker(const int workerId) const {
+std::vector<const Patient*> Hospital::GetPatientsOfWorker(const int workerId) const {
     return workers_[FindWorkerIndex(workerId)]->GetPatients();
 }
 
-std::map<int, std::vector<std::reference_wrapper<const Patient>>> Hospital::GetPatientsByWard() const {
-    std::map<int, std::vector<std::reference_wrapper<const Patient>>> result;
-    for (const auto& ward : wards_)
-        result[ward.GetNumber()] = ward.GetPatients();
+std::map<int, std::vector<const Patient*>> Hospital::GetPatientsByWard() const {
+    std::map<int, std::vector<const Patient*>> result;
+    for (const auto& ward : wards_) result[ward.GetNumber()] = ward.GetPatients();
     return result;
 }
 
