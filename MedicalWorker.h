@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -14,8 +15,8 @@ public:
     void AddPatient(Patient& patient);
     void RemovePatient(const Patient& patient);
     void ClearPatients();
-    std::vector<const Patient*> GetPatients() const;
+    std::vector<std::reference_wrapper<const Patient>> GetPatients() const;
 
 private:
-    std::vector<Patient*> patients_;
+    std::vector<std::reference_wrapper<Patient>> patients_;
 };
