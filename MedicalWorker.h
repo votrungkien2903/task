@@ -15,8 +15,8 @@ public:
     void AddPatient(Patient& patient);
     void RemovePatient(const Patient& patient);
     void ClearPatients();
-    std::vector<std::reference_wrapper<const Patient>> GetPatients() const;
+    std::vector<const Patient&> GetPatients() const;
 
 private:
-    std::vector<std::reference_wrapper<Patient>> patients_;
+    std::vector<Patient&> patients_;
 };
