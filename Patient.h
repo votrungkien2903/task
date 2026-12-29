@@ -1,5 +1,4 @@
 #pragma once
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -20,12 +19,12 @@ public:
     void AddWorker(MedicalWorker& worker);
     void RemoveWorker(const MedicalWorker& worker);
     void ClearWorkers();
-    std::vector<std::reference_wrapper<const MedicalWorker>> GetWorkers() const;
+    std::vector<const MedicalWorker*> GetWorkers() const;
 
     std::string GetInfo() const override;
 
 private:
     std::string diagnosis_;
     int wardNumber_;
-    std::vector<std::reference_wrapper<MedicalWorker>> workers_;
+    std::vector<MedicalWorker*> workers_;
 };
