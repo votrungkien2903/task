@@ -53,30 +53,30 @@ void Hospital::FillLinks(const Generator& generator) {
     }
 }
 
-std::vector<std::reference_wrapper<const MedicalWorker>> Hospital::GetWorkers() const {
-    std::vector<std::reference_wrapper<const MedicalWorker>> result;
+std::vector<const MedicalWorker&> Hospital::GetWorkers() const {
+    std::vector<const MedicalWorker&> result;
     result.reserve(workers_.size());
     for (const auto& worker : workers_) result.emplace_back(worker.get());
     return result;
 }
 
-std::vector<std::reference_wrapper<const MedicalWorker>> Hospital::GetWorkersOfPatient(const int patientId) const {
+std::vector<const MedicalWorker&> Hospital::GetWorkersOfPatient(const int patientId) const {
     return patients_[FindPatientIndex(patientId)].get().GetWorkers();
 }
 
-std::vector<std::reference_wrapper<const Patient>> Hospital::GetPatients() const {
-    std::vector<std::reference_wrapper<const Patient>> result;
+std::vector<const Patient&> Hospital::GetPatients() const {
+    std::vector<const Patient&> result;
     result.reserve(patients_.size());
     for (const auto& patient : patients_) result.emplace_back(patient.get());
     return result;
 }
 
-std::vector<std::reference_wrapper<const Patient>> Hospital::GetPatientsOfWorker(const int workerId) const {
+std::vector<const Patient&> Hospital::GetPatientsOfWorker(const int workerId) const {
     return workers_[FindWorkerIndex(workerId)].get().GetPatients();
 }
 
-std::map<int, std::vector<std::reference_wrapper<const Patient>>> Hospital::GetPatientsByWard() const {
-    std::map<int, std::vector<std::reference_wrapper<const Patient>>> result;
+std::map<int, std::vector<const Patient&>> Hospital::GetPatientsByWard() const {
+    std::map<int, std::vector<const Patient&>> result;
     for (const auto& ward : wards_) result[ward.GetNumber()] = ward.GetPatients();
     return result;
 }
