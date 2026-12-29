@@ -17,8 +17,8 @@ void MedicalWorker::RemovePatient(const Patient& patient) {
 
 void MedicalWorker::ClearPatients() { patients_.clear(); }
 
-std::vector<std::reference_wrapper<const Patient>> MedicalWorker::GetPatients() const {
-    std::vector<std::reference_wrapper<const Patient>> result;
+std::vector<const Patient&> MedicalWorker::GetPatients() const {
+    std::vector<const Patient&> result;
     result.reserve(patients_.size());
     for (const auto& patient : patients_) result.emplace_back(patient.get());
     return result;
