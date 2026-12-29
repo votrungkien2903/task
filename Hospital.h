@@ -18,18 +18,18 @@ public:
     void PlacePatientInWard(const int patientId, const int wardNumber);
     void FillLinks(const Generator& generator);
 
-    std::vector<std::reference_wrapper<const MedicalWorker>> GetWorkers() const;
-    std::vector<std::reference_wrapper<const MedicalWorker>> GetWorkersOfPatient(const int patientId) const;
-    std::vector<std::reference_wrapper<const Patient>> GetPatients() const;
-    std::vector<std::reference_wrapper<const Patient>> GetPatientsOfWorker(const int workerId) const;
-    std::map<int, std::vector<std::reference_wrapper<const Patient>>> GetPatientsByWard() const;
+    std::vector<const MedicalWorker&> GetWorkers() const;
+    std::vector<const MedicalWorker&> GetWorkersOfPatient(const int patientId) const;
+    std::vector<const MedicalWorker&> GetPatients() const;
+    std::vector<const MedicalWorker&> GetPatientsOfWorker(const int workerId) const;
+    std::map<int, std::vector<const Patient&>> GetPatientsByWard() const;
 
 private:
     std::size_t FindWorkerIndex(const int id) const;
     std::size_t FindPatientIndex(const int id) const;
     Ward& FindWard(const int number);
 
-    std::vector<std::reference_wrapper<MedicalWorker>> workers_;
-    std::vector<std::reference_wrapper<Patient>> patients_;
+    std::vector<const MedicalWorker&> workers_;
+    std::vector<Patient&> patients_;
     std::vector<Ward> wards_;
 };
