@@ -9,20 +9,22 @@ int Patient::GetWardNumber() const { return wardNumber_; }
 void Patient::SetWardNumber(const int wardNumber) { wardNumber_ = wardNumber; }
 
 void Patient::AddWorker(MedicalWorker& worker) {
-    const auto found = std::find(workers_.begin(), workers_.end(), &worker);
-    if (found == workers_.end()) workers_.push_back(&worker);
+    const auto found = std::find_if(workers_.begin(), workers_.end(),
+        [&worker](const auto& current) { return &current.get() == &worker; });
+    if (found == workers_.end()) workers_.push_back(worker);
 }
 
 void Patient::RemoveWorker(const MedicalWorker& worker) {
-    workers_.erase(std::remove(workers_.begin(), workers_.end(), &worker), workers_.end());
+    workers_.erase(std::remove_if(workers_.begin(), workers_.end(),
+        [&worker](const auto& current) { return &current.get() == &worker; }), workers_.end());
 }
 
 void Patient::ClearWorkers() { workers_.clear(); }
 
-std::vector<const MedicalWorker*> Patient::GetWorkers() const {
-    std::vector<const MedicalWorker*> result;
+std::vector<std::reference_wrapper<const MedicalWorker>> Patient::GetWorkers() const {
+    std::vector<std::reference_wrapper<const MedicalWorker>> result;
     result.reserve(workers_.size());
-    for (const auto* worker : workers_) result.push_back(worker);
+    for (const auto& worker : workers_) result.emplace_back(worker.get());
     return result;
 }
 
