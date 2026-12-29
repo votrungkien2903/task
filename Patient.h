@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -6,7 +7,7 @@
 
 class MedicalWorker;
 
-/// Пациент больницы: хранит ссылки на медицинских работников и номер палаты.
+/// Пациент больницы: хранит связи с медицинскими работниками и номер палаты.
 class Patient : public Person {
 public:
     static constexpr int NoWard = -1;
@@ -19,12 +20,12 @@ public:
     void AddWorker(MedicalWorker& worker);
     void RemoveWorker(const MedicalWorker& worker);
     void ClearWorkers();
-    std::vector<const MedicalWorker*> GetWorkers() const;
+    std::vector<std::reference_wrapper<const MedicalWorker>> GetWorkers() const;
 
     std::string GetInfo() const override;
 
 private:
     std::string diagnosis_;
     int wardNumber_;
-    std::vector<MedicalWorker*> workers_;
+    std::vector<std::reference_wrapper<MedicalWorker>> workers_;
 };
