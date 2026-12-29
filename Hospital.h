@@ -20,7 +20,7 @@ public:
     void PlacePatientInWard(const int patientId, const int wardNumber);
     void FillLinks(const Generator& generator);
 
-    std::vector<std::reference_wrapper<const MedicalWorker>> GetWorkers() const;
+    const std::vector<std::reference_wrapper<const MedicalWorker>>& GetWorkers() const;
     std::vector<std::reference_wrapper<const MedicalWorker>> GetWorkersOfPatient(const int patientId) const;
     std::vector<std::reference_wrapper<const Patient>> GetPatients() const;
     std::vector<std::reference_wrapper<const Patient>> GetPatientsOfWorker(const int workerId) const;
@@ -32,6 +32,7 @@ private:
     Ward& FindWard(const int number);
 
     std::vector<std::reference_wrapper<MedicalWorker>> workers_;
+    std::vector<std::reference_wrapper<const MedicalWorker>> workersView_;
     std::vector<std::reference_wrapper<Patient>> patients_;
     std::vector<Ward> wards_;
 };
