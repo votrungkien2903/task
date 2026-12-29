@@ -34,12 +34,12 @@ static void PrintPersonInfo(const Person& person) {
 static void PrintAssignments(const Hospital& hospital) {
     std::cout << "\nСвязи между медицинскими работниками и пациентами:\n";
     for (const auto& workerReference : hospital.GetWorkers()) {
-        const MedicalWorker& worker = *workerReference;
+        const MedicalWorker& worker = workerReference.get();
         std::cout << "  " << worker.GetName() << ":";
         const auto patients = worker.GetPatients();
         if (patients.empty()) std::cout << " нет пациентов";
         for (const auto& patientReference : patients) {
-            const Patient& patient = *patientReference;
+            const Patient& patient = patientReference.get();
             std::cout << " [id=" << patient.GetId() << "] " << patient.GetName();
         }
         std::cout << '\n';
@@ -110,8 +110,8 @@ int main() {
         const auto patients = hospital.GetPatients();
         const KeyboardGenerator generator([workers, patients](std::size_t workerIndex, std::size_t patientIndex) {
             int value = 0;
-            std::cout << "  Работник " << workers[workerIndex].GetName()
-                      << " наблюдает пациента " << patients[patientIndex].GetName()
+            std::cout << "  Работник " << workers[workerIndex].get().GetName()
+                      << " наблюдает пациента " << patients[patientIndex].get().GetName()
                       << "? (1 - да, 0 - нет): ";
             if (!(std::cin >> value)) value = 0;
             return value;
