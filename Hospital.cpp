@@ -6,6 +6,7 @@ void Hospital::AddWorker(MedicalWorker& worker) {
         if (current.get().GetId() == worker.GetId())
             throw std::invalid_argument("Работник с таким id уже существует");
     workers_.push_back(std::ref(worker));
+    workersView_.push_back(std::cref(worker));
 }
 
 void Hospital::AddPatient(Patient& patient) {
@@ -61,11 +62,8 @@ void Hospital::FillLinks(const Generator& generator) {
     }
 }
 
-std::vector<std::reference_wrapper<const MedicalWorker>> Hospital::GetWorkers() const {
-    std::vector<std::reference_wrapper<const MedicalWorker>> result;
-    result.reserve(workers_.size());
-    for (const auto& worker : workers_) result.emplace_back(worker.get());
-    return result;
+const std::vector<std::reference_wrapper<const MedicalWorker>>& Hospital::GetWorkers() const {
+    return workersView_;
 }
 
 std::vector<std::reference_wrapper<const MedicalWorker>> Hospital::GetWorkersOfPatient(const int patientId) const {
