@@ -2,18 +2,18 @@
 #include <stdexcept>
 
 void Hospital::AddWorker(MedicalWorker& worker) {
-    for (const auto& current : workers_)
-        if (current.get().GetId() == worker.GetId())
+    for (const auto* current : workers_)
+        if (current->GetId() == worker.GetId())
             throw std::invalid_argument("Работник с таким id уже существует");
-    workers_.push_back(std::ref(worker));
-    workersView_.push_back(std::cref(worker));
+    workers_.push_back(&worker);
+    
 }
 
 void Hospital::AddPatient(Patient& patient) {
-    for (const auto& current : patients_)
-        if (current.get().GetId() == patient.GetId())
+    for (const auto* current : patients_)
+        if (current->GetId() == patient.GetId())
             throw std::invalid_argument("Пациент с таким id уже существует");
-    patients_.push_back(std::ref(patient));
+    patients_.push_back(&patient);
 }
 
 void Hospital::AddWard(const Ward& ward) {
@@ -26,7 +26,7 @@ void Hospital::AddWard(const Ward& ward) {
 }
 
 void Hospital::PlacePatientInWard(const int patientId, const int wardNumber) {
-    Patient& patient = patients_[FindPatientIndex(patientId)].get();
+    Patient& patient = *patients_[FindPatientIndex(patientId)];
     Ward& targetWard = FindWard(wardNumber);
 
     if (patient.GetWardNumber() == wardNumber) return;
@@ -45,15 +45,15 @@ void Hospital::FillLinks(const Generator& generator) {
     if (workers_.empty() || patients_.empty())
         throw std::logic_error("Для создания связей нужен хотя бы один работник и один пациент");
 
-    for (auto& worker : workers_)
-        worker.get().ClearPatients();
-    for (auto& patient : patients_)
-        patient.get().ClearWorkers();
+    for (auto* worker : workers_)
+        worker->ClearPatients();
+    for (auto* patient : patients_)
+        patient->ClearWorkers();
 
     for (std::size_t workerIndex = 0; workerIndex < workers_.size(); ++workerIndex) {
-        MedicalWorker& worker = workers_[workerIndex].get();
+        MedicalWorker& worker = *workers_[workerIndex];
         for (std::size_t patientIndex = 0; patientIndex < patients_.size(); ++patientIndex) {
-            Patient& patient = patients_[patientIndex].get();
+            Patient& patient = *patients_[patientIndex];
             if (generator.IsAssigned(workerIndex, patientIndex)) {
                 worker.AddPatient(patient);
                 patient.AddWorker(worker);
@@ -67,18 +67,18 @@ const std::vector<std::reference_wrapper<const MedicalWorker>>& Hospital::GetWor
 }
 
 std::vector<std::reference_wrapper<const MedicalWorker>> Hospital::GetWorkersOfPatient(const int patientId) const {
-    return patients_[FindPatientIndex(patientId)].get().GetWorkers();
+    return *patients_[FindPatientIndex(patientId)].GetWorkers();
 }
 
 std::vector<std::reference_wrapper<const Patient>> Hospital::GetPatients() const {
     std::vector<std::reference_wrapper<const Patient>> result;
     result.reserve(patients_.size());
-    for (const auto& patient : patients_) result.emplace_back(patient.get());
+    for (const auto& patient : patients_) result.push_back(patient);
     return result;
 }
 
 std::vector<std::reference_wrapper<const Patient>> Hospital::GetPatientsOfWorker(const int workerId) const {
-    return workers_[FindWorkerIndex(workerId)].get().GetPatients();
+    return workers_[FindWorkerIndex(workerId)]->GetPatients();
 }
 
 std::map<int, std::vector<std::reference_wrapper<const Patient>>> Hospital::GetPatientsByWard() const {
@@ -90,13 +90,13 @@ std::map<int, std::vector<std::reference_wrapper<const Patient>>> Hospital::GetP
 
 std::size_t Hospital::FindWorkerIndex(const int id) const {
     for (std::size_t i = 0; i < workers_.size(); ++i)
-        if (workers_[i].get().GetId() == id) return i;
+        if (workers_[i]->GetId() == id) return i;
     throw std::invalid_argument("Медицинский работник не найден");
 }
 
 std::size_t Hospital::FindPatientIndex(const int id) const {
     for (std::size_t i = 0; i < patients_.size(); ++i)
-        if (patients_[i].get().GetId() == id) return i;
+        if (patients_[i]->GetId() == id) return i;
     throw std::invalid_argument("Пациент не найден");
 }
 
