@@ -1,0 +1,35 @@
+#pragma once
+#include <functional>
+#include <map>
+#include <vector>
+
+#include "Generator.h"
+#include "MedicalWorker.h"
+#include "Patient.h"
+#include "Ward.h"
+
+/// Больница управляет работниками, пациентами, палатами и связями между ними.
+class Hospital {
+public:
+    void AddWorker(MedicalWorker& worker);
+    void AddPatient(Patient& patient);
+    void AddWard(const Ward& ward);
+
+    void PlacePatientInWard(const int patientId, const int wardNumber);
+    void FillLinks(const Generator& generator);
+
+    std::vector<const MedicalWorker&> GetWorkers() const;
+    std::vector<const MedicalWorker&> GetWorkersOfPatient(const int patientId) const;
+    std::vector<const MedicalWorker&> GetPatients() const;
+    std::vector<const MedicalWorker&> GetPatientsOfWorker(const int workerId) const;
+    std::map<int, std::vector<const Patient&>> GetPatientsByWard() const;
+
+private:
+    std::size_t FindWorkerIndex(const int id) const;
+    std::size_t FindPatientIndex(const int id) const;
+    Ward& FindWard(const int number);
+
+    std::vector<const MedicalWorker&> workers_;
+    std::vector<Patient&> patients_;
+    std::vector<Ward> wards_;
+};
